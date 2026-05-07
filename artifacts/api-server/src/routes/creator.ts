@@ -21,6 +21,7 @@ import {
   DeleteIdeaParams,
   DeleteIdeaResponse,
   CreateDealBody,
+  UpdateDealBody,
   DeleteDealParams,
   DeleteDealResponse,
   UpdateChecklistBody,
@@ -43,25 +44,116 @@ function requireAuth(req: Request, res: Response): string | null {
   return req.user.id;
 }
 
-const AI_PROMPTS: Record<string, (params: Record<string, string>) => string> = {
-  script: (p) =>
-    `You are a professional YouTube script writer. Write a complete, engaging YouTube script for a video titled "${p.title || "Untitled"}" about "${p.topic || "general topic"}". Tone: ${p.tone || "conversational"}. Channel niche: ${p.niche || "general"}. Write a full script with intro hook, main content sections, and outro CTA. Format with clear section headers.`,
-  seo: (p) =>
-    `You are a YouTube SEO expert. For a video about "${p.topic || "general topic"}" in the "${p.niche || "general"}" niche, provide:
-1. 5 optimized video title options (include keyword)
-2. An SEO-optimized description (150-200 words with keyword)
-3. 15 relevant hashtags/tags
-Format each section clearly.`,
-  hook: (p) =>
-    `You are a YouTube hook writing expert. Write 5 different powerful opening hooks (first 30 seconds) for a video about "${p.topic || "general topic"}". Each hook should immediately grab attention. Include: question hook, shocking stat hook, story hook, bold statement hook, and curiosity gap hook.`,
-  thumb: (p) =>
-    `You are a YouTube thumbnail design expert. Suggest 5 specific thumbnail concepts for a video about "${p.topic || "general topic"}". For each concept describe: the main visual element, text overlay (max 5 words), color scheme, and emotional appeal. Be very specific and actionable.`,
-  reply: (p) =>
-    `You are helping a YouTube creator respond to comments professionally and engagingly. Here are some comments on their video about "${p.topic || "general topic"}":
+function getLangInstruction(langStyle?: string): string {
+  switch (langStyle) {
+    case "hinglish":
+      return `LANGUAGE STYLE — HINGLISH (MANDATORY):
+Write the entire script in Hinglish — a natural, casual mix of Hindi and English exactly like popular Indian YouTubers speak.
+Rules:
+- Mix Hindi and English in every paragraph. Example: "Arre yaar, aaj main tumhe ek cheez bataunga jo seriously life-changing hai!"
+- Use casual Hindi words naturally: arre, yaar, bhai, suno, dekho, matlab, seedha baat, kya baat hai, sahi keh raha hoon, bilkul, aisa karo, toh phir, actually, basically, seriously, right?
+- Opening hook MUST start in Hinglish e.g. "Arre yaar, sun…" or "Bhai, ye video dekh liya toh..."
+- Keep it warm, desi, and conversational — like talking to a dost
+- Sprinkle in: "matlab", "literally", "sach mein", "no way yaar", "bhai seriously"`;
 
+    case "genz":
+      return `LANGUAGE STYLE — GEN-Z DESI (MANDATORY):
+Write in full Gen-Z Indian slang. Sound like a young Indian creator who is extremely online.
+Rules:
+- Use Gen-Z terms heavily: no cap, literally, it's giving, slay, bestie, lowkey, highkey, vibe check, main character energy, rent free, understood the assignment, we don't talk about that, periodt
+- Mix with desi flavour: "no cap yaar", "bhai this is lowkey fire", "it's giving main character energy ngl", "understood the assignment fr fr"
+- Reactions: "bro what??", "ok but hear me out", "not me actually doing this", "the way I—"
+- Opening MUST be Gen-Z: "Ok bestie so here's the thing…" or "No cap, this changed everything for me…"
+- Casual, punchy, energetic — like a Instagram reel come to life`;
+
+    default:
+      return `LANGUAGE STYLE: Write in clear, professional Standard English. Engaging and natural, suitable for a global YouTube audience.`;
+  }
+}
+
+const AI_PROMPTS: Record<string, (params: Record<string, string>) => string> = {
+  script: (p) => {
+    const langInstruction = getLangInstruction(p.langStyle);
+    return `You are a top Indian YouTube script writer who writes for viral channels.
+
+${langInstruction}
+
+Write a COMPLETE, engaging YouTube script for:
+- Video Title: "${p.title || "Untitled"}"
+- Topic: "${p.topic || "general topic"}"
+- Tone: ${p.tone || "conversational"}
+- Channel Niche: ${p.niche || "general"}
+
+SCRIPT STRUCTURE (use these exact section headers):
+[HOOK] — First 15-30 seconds. Start with something that GRABS attention instantly.
+[INTRO] — Brief intro, who you are, what this video is about (30-45 sec)
+[MAIN CONTENT] — 3-5 key points/sections with clear subheadings
+[STORY/EXAMPLE] — A relatable story or real example to drive the point home
+[CTA] — Call to action: like, subscribe, comment prompt
+[OUTRO] — Warm sign-off
+
+Make it feel natural when spoken aloud. Include audience engagement cues like (pause), (look at camera), (show on screen) where helpful.`;
+  },
+
+  seo: (p) =>
+    `You are a YouTube SEO expert specialising in Indian and global creators. For a video about "${p.topic || "general topic"}" in the "${p.niche || "general"}" niche, provide:
+
+1. TITLE OPTIONS (5 options)
+   - Mix clickbait + keyword + curiosity gap
+   - Include numbers where relevant
+   - One should be Hinglish-friendly
+
+2. DESCRIPTION (150-200 words)
+   - First 2 lines must contain the main keyword (shows in search preview)
+   - Natural keyword placement
+   - Include timestamps placeholder: 0:00 Intro, etc.
+   - End with subscribe CTA
+
+3. TAGS (20 tags)
+   - Mix broad + specific + long-tail keywords
+   - Include 2-3 Hinglish/Indian angle tags
+
+Format each section with a clear header.`,
+
+  hook: (p) =>
+    `You are a YouTube hook expert for Indian creators. Write 5 powerful opening hooks for a video about "${p.topic || "general topic"}".
+
+Each hook = first 20-30 seconds. Make them feel natural to speak.
+
+1. 🤯 SHOCKING FACT HOOK — Start with a surprising statistic or fact
+2. ❓ QUESTION HOOK — Ask a question the viewer desperately wants answered
+3. 📖 STORY HOOK — "So there I was…" — personal mini-story opening
+4. 🔥 BOLD CLAIM HOOK — Make a controversial or bold statement
+5. 🇮🇳 HINGLISH HOOK — Write this one fully in Hinglish e.g. "Arre yaar, ye sun ke tum shocked ho jaoge…"
+
+For each hook: write the full 20-30 second script, not just a title.`,
+
+  thumb: (p) =>
+    `You are a YouTube thumbnail expert who knows what gets clicks from Indian and global audiences. Suggest 5 specific thumbnail concepts for a video about "${p.topic || "general topic"}".
+
+For each concept provide:
+🎨 VISUAL: What is the main image/scene
+📝 TEXT OVERLAY: Exact text (max 5 bold words) — make it punchy
+🎨 COLOURS: Specific colour palette (e.g. red + black + white)
+😮 EMOTION: What emotion should the creator's face show
+💡 WHY IT WORKS: One sentence on why this will get clicks
+
+Make concepts 4 and 5 have a Desi/Indian cultural angle that resonates with Indian audiences.`,
+
+  reply: (p) =>
+    `You are a warm, friendly community manager for a YouTube creator whose video is about "${p.topic || "general topic"}".
+
+Here are the comments:
 ${p.comments || "No comments provided"}
 
-Write thoughtful, friendly replies to each comment that build community and encourage engagement. Keep replies concise (1-3 sentences).`,
+Write a natural, engaging reply to EACH comment. Rules:
+- Number each reply to match the comment order
+- Keep replies 1-3 sentences
+- Sound genuine, not copy-paste robotic
+- Ask a follow-up question in at least 2 replies to boost engagement
+- For appreciation comments: be warm, specific, not just "Thanks!"
+- Mix in occasional Hinglish for desi commenters if the comment feels Indian
+- Sign off creatively, not just "Thanks for watching"`,
 };
 
 router.post("/ai/generate", async (req: Request, res: Response) => {
@@ -316,6 +408,52 @@ router.post("/deals", async (req: Request, res: Response) => {
     .returning();
 
   res.status(201).json({ id: deal!.id });
+});
+
+router.patch("/deals/:id", async (req: Request, res: Response) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+
+  const dealId = req.params["id"] as string;
+  const parsed = UpdateDealBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid body" });
+    return;
+  }
+
+  const updates: Partial<{
+    brand: string;
+    amount: string;
+    type: string;
+    status: string;
+    notes: string;
+  }> = {};
+  if (parsed.data.brand !== undefined) updates.brand = parsed.data.brand;
+  if (parsed.data.amount !== undefined) updates.amount = parsed.data.amount;
+  if (parsed.data.type !== undefined) updates.type = parsed.data.type;
+  if (parsed.data.status !== undefined) updates.status = parsed.data.status;
+  if (parsed.data.notes !== undefined) updates.notes = parsed.data.notes;
+
+  const [deal] = await db
+    .update(dealsTable)
+    .set(updates)
+    .where(eq(dealsTable.id, dealId))
+    .returning();
+
+  if (!deal) {
+    res.status(404).json({ error: "Deal not found" });
+    return;
+  }
+
+  res.json({
+    id: deal.id,
+    brand: deal.brand,
+    amount: deal.amount || undefined,
+    type: deal.type,
+    status: deal.status,
+    notes: deal.notes || undefined,
+    date: deal.date,
+  });
 });
 
 router.delete("/deals/:id", async (req: Request, res: Response) => {

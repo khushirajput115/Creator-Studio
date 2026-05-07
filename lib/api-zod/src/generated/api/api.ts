@@ -233,6 +233,31 @@ export const CreateDealBody = zod.object({
 });
 
 /**
+ * @summary Update a deal
+ */
+export const UpdateDealParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const UpdateDealBody = zod.object({
+  brand: zod.string().optional(),
+  amount: zod.string().optional(),
+  type: zod.string().optional(),
+  status: zod.string().optional(),
+  notes: zod.string().optional(),
+});
+
+export const UpdateDealResponse = zod.object({
+  id: zod.string(),
+  brand: zod.string(),
+  amount: zod.string().optional(),
+  type: zod.string(),
+  status: zod.string(),
+  notes: zod.string().optional(),
+  date: zod.string(),
+});
+
+/**
  * @summary Delete a deal
  */
 export const DeleteDealParams = zod.object({

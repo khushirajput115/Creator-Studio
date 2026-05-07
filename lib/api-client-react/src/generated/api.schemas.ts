@@ -143,6 +143,14 @@ export interface CreateDealBody {
   notes?: string;
 }
 
+export interface UpdateDealBody {
+  brand?: string;
+  amount?: string;
+  type?: string;
+  status?: string;
+  notes?: string;
+}
+
 export interface DealsList {
   deals: Deal[];
 }

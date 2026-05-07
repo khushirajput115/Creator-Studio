@@ -1,0 +1,46 @@
+import { useState } from "react";
+import { useAiGenerate, useGetChannel } from "@workspace/api-client-react";
+import AiToolLayout from "@/components/AiToolLayout";
+
+export default function HookGenerator() {
+  const [topic, setTopic] = useState("");
+  const [result, setResult] = useState("");
+  const { data: channel } = useGetChannel();
+  const aiGenerate = useAiGenerate();
+
+  async function generate() {
+    const res = await aiGenerate.mutateAsync({
+      data: { tool: "hook", params: { topic, niche: channel?.niche ?? "" } },
+    });
+    setResult(res.content);
+  }
+
+  return (
+    <AiToolLayout icon="🎣" title="Hook Generator" desc="5 powerful opening hooks that grab viewers in the first 30 seconds">
+      <div className="space-y-4">
+        <div>
+          <label className="text-sm font-medium text-foreground block mb-1.5">Video Topic</label>
+          <input value={topic} onChange={e => setTopic(e.target.value)} placeholder="e.g. Why most people fail at fitness" className="w-full bg-background border border-card-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors" />
+        </div>
+
+        <button onClick={generate} disabled={!topic || aiGenerate.isPending} className="gradient-bg text-white font-bold px-6 py-3 rounded-xl glow hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+          {aiGenerate.isPending ? (<><div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Generating…</>) : "🎣 Generate 5 Hooks"}
+        </button>
+
+        {result && (
+          <div className="space-y-3">
+            {result.split(/\n(?=\d+\.)/).filter(Boolean).map((hook, i) => (
+              <div key={i} className="bg-background border border-card-border rounded-2xl p-4 group">
+                <div className="flex items-start justify-between gap-3">
+                  <pre className="text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed font-sans flex-1">{hook.trim()}</pre>
+                  <button onClick={() => navigator.clipboard.writeText(hook.trim())} className="opacity-0 group-hover:opacity-100 text-xs bg-muted hover:bg-primary/20 text-muted-foreground hover:text-primary px-2 py-1 rounded-lg transition-all font-medium shrink-0">Copy</button>
+                </div>
+              </div>
+            ))}
+            <button onClick={() => navigator.clipboard.writeText(result)} className="text-xs bg-muted hover:bg-primary/20 text-muted-foreground hover:text-primary px-3 py-1.5 rounded-lg transition-colors font-medium">Copy All</button>
+          </div>
+        )}
+      </div>
+    </AiToolLayout>
+  );
+}

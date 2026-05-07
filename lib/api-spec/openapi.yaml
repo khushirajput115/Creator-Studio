@@ -335,6 +335,29 @@ paths:
                 $ref: '#/components/schemas/Deal'
 
   /creator/deals/{id}:
+    patch:
+      tags: [creator]
+      operationId: updateDeal
+      summary: Update a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDealBody'
+      responses:
+        '200':
+          description: Deal updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
     delete:
       tags: [creator]
       operationId: deleteDeal
@@ -617,6 +640,19 @@ components:
     CreateDealBody:
       type: object
       required: [brand, type, status]
+      properties:
+        brand:
+          type: string
+        amount:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+    UpdateDealBody:
+      type: object
       properties:
         brand:
           type: string

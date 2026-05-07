@@ -42,6 +42,7 @@ import type {
   ScriptsList,
   UpdateChannelBody,
   UpdateChecklistBody,
+  UpdateDealBody,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1528,6 +1529,93 @@ export const useCreateDeal = <
   TContext
 > => {
   return useMutation(getCreateDealMutationOptions(options));
+};
+
+/**
+ * @summary Update a deal
+ */
+export const getUpdateDealUrl = (id: string) => {
+  return `/api/creator/deals/${id}`;
+};
+
+export const updateDeal = async (
+  id: string,
+  updateDealBody: UpdateDealBody,
+  options?: RequestInit,
+): Promise<Deal> => {
+  return customFetch<Deal>(getUpdateDealUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateDealBody),
+  });
+};
+
+export const getUpdateDealMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateDeal>>,
+    TError,
+    { id: string; data: BodyType<UpdateDealBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateDeal>>,
+  TError,
+  { id: string; data: BodyType<UpdateDealBody> },
+  TContext
+> => {
+  const mutationKey = ["updateDeal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateDeal>>,
+    { id: string; data: BodyType<UpdateDealBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateDeal(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateDealMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateDeal>>
+>;
+export type UpdateDealMutationBody = BodyType<UpdateDealBody>;
+export type UpdateDealMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a deal
+ */
+export const useUpdateDeal = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateDeal>>,
+    TError,
+    { id: string; data: BodyType<UpdateDealBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateDeal>>,
+  TError,
+  { id: string; data: BodyType<UpdateDealBody> },
+  TContext
+> => {
+  return useMutation(getUpdateDealMutationOptions(options));
 };
 
 /**
