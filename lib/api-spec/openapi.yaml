@@ -1,22 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Creator Studio API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+  - name: ai
+    description: AI generation tools
+  - name: creator
+    description: Creator workspace data
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +28,390 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to the OIDC authorization endpoint.
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uri
+      responses:
+        '302':
+          description: Redirect after login.
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '302':
+          description: Redirect to the OIDC provider logout URL.
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange a mobile OIDC code for a session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileTokenExchangeRequest'
+      responses:
+        '200':
+          description: Session created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileTokenExchangeSuccess'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Token exchange failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      summary: Delete a mobile session token
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+      responses:
+        '200':
+          description: Logout processed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutSuccess'
+
+  /ai/generate:
+    post:
+      tags: [ai]
+      operationId: aiGenerate
+      summary: Generate AI content for a creator tool
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiGenerateRequest'
+      responses:
+        '200':
+          description: Generated content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiGenerateResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /creator/channel:
+    get:
+      tags: [creator]
+      operationId: getChannel
+      summary: Get the user's channel profile
+      responses:
+        '200':
+          description: Channel profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelProfile'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      tags: [creator]
+      operationId: updateChannel
+      summary: Update the user's channel profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChannelBody'
+      responses:
+        '200':
+          description: Updated channel profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelProfile'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /creator/scripts:
+    get:
+      tags: [creator]
+      operationId: listScripts
+      summary: List saved scripts
+      responses:
+        '200':
+          description: Scripts list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScriptsList'
+    post:
+      tags: [creator]
+      operationId: createScript
+      summary: Save a script
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScriptBody'
+      responses:
+        '201':
+          description: Script created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Script'
+
+  /creator/scripts/{id}:
+    delete:
+      tags: [creator]
+      operationId: deleteScript
+      summary: Delete a script
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSuccess'
+
+  /creator/ideas:
+    get:
+      tags: [creator]
+      operationId: listIdeas
+      summary: List saved ideas
+      responses:
+        '200':
+          description: Ideas list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdeasList'
+    post:
+      tags: [creator]
+      operationId: createIdea
+      summary: Save an idea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIdeaBody'
+      responses:
+        '201':
+          description: Idea created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Idea'
+
+  /creator/ideas/{id}:
+    delete:
+      tags: [creator]
+      operationId: deleteIdea
+      summary: Delete an idea
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSuccess'
+
+  /creator/deals:
+    get:
+      tags: [creator]
+      operationId: listDeals
+      summary: List brand deals
+      responses:
+        '200':
+          description: Deals list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DealsList'
+    post:
+      tags: [creator]
+      operationId: createDeal
+      summary: Save a brand deal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDealBody'
+      responses:
+        '201':
+          description: Deal created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+
+  /creator/deals/{id}:
+    delete:
+      tags: [creator]
+      operationId: deleteDeal
+      summary: Delete a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSuccess'
+
+  /creator/checklist:
+    get:
+      tags: [creator]
+      operationId: getChecklist
+      summary: Get checklist state
+      responses:
+        '200':
+          description: Checklist state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistState'
+    put:
+      tags: [creator]
+      operationId: updateChecklist
+      summary: Update checklist state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChecklistBody'
+      responses:
+        '200':
+          description: Updated checklist state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistState'
+
+  /creator/stats:
+    get:
+      tags: [creator]
+      operationId: getCreatorStats
+      summary: Get creator dashboard stats
+      responses:
+        '200':
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatorStats'
+
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — `Bearer <sid>`.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +421,254 @@ components:
       required:
         - status
 
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        profileImageUrl:
+          type: [string, 'null']
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        code_verifier:
+          type: string
+          minLength: 1
+        redirect_uri:
+          type: string
+          minLength: 1
+          format: uri
+        state:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          const: true
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    AiGenerateRequest:
+      type: object
+      required: [tool, params]
+      properties:
+        tool:
+          type: string
+          enum: [script, seo, hook, thumb, reply]
+        params:
+          type: object
+          additionalProperties:
+            type: string
+    AiGenerateResponse:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    ChannelProfile:
+      type: object
+      required: [name, niche, subs, freq]
+      properties:
+        name:
+          type: string
+        niche:
+          type: string
+        subs:
+          type: string
+        freq:
+          type: string
+    UpdateChannelBody:
+      type: object
+      properties:
+        name:
+          type: string
+        niche:
+          type: string
+        subs:
+          type: string
+        freq:
+          type: string
+
+    Script:
+      type: object
+      required: [id, title, topic, tone, content, date]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        topic:
+          type: string
+        tone:
+          type: string
+        content:
+          type: string
+        date:
+          type: string
+    CreateScriptBody:
+      type: object
+      required: [title, topic, tone, content]
+      properties:
+        title:
+          type: string
+        topic:
+          type: string
+        tone:
+          type: string
+        content:
+          type: string
+    ScriptsList:
+      type: object
+      required: [scripts]
+      properties:
+        scripts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Script'
+
+    Idea:
+      type: object
+      required: [id, title, format, note, date]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        format:
+          type: string
+        note:
+          type: string
+        date:
+          type: string
+    CreateIdeaBody:
+      type: object
+      required: [title, format]
+      properties:
+        title:
+          type: string
+        format:
+          type: string
+        note:
+          type: string
+    IdeasList:
+      type: object
+      required: [ideas]
+      properties:
+        ideas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Idea'
+
+    Deal:
+      type: object
+      required: [id, brand, type, status, date]
+      properties:
+        id:
+          type: string
+        brand:
+          type: string
+        amount:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+        date:
+          type: string
+    CreateDealBody:
+      type: object
+      required: [brand, type, status]
+      properties:
+        brand:
+          type: string
+        amount:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+    DealsList:
+      type: object
+      required: [deals]
+      properties:
+        deals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Deal'
+
+    ChecklistState:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          items:
+            type: boolean
+    UpdateChecklistBody:
+      type: object
+      required: [checks]
+      properties:
+        checks:
+          type: array
+          items:
+            type: boolean
+
+    CreatorStats:
+      type: object
+      required: [scriptCount, ideaCount, dealCount, checklistPct]
+      properties:
+        scriptCount:
+          type: integer
+        ideaCount:
+          type: integer
+        dealCount:
+          type: integer
+        checklistPct:
+          type: integer
+    DeleteSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean

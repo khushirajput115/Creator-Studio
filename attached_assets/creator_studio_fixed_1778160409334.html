@@ -1,0 +1,845 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#00E5A0;--gd:#00B87A;
+  --red:#FF4D6A;--amb:#FFB830;
+  --bg:#080C0A;--bg2:#0F1610;--bg3:#141F16;--bg4:#1C2B1E;
+  --b:#1E2E20;--b2:#2A3E2C;--b3:#3A5E3C;
+  --t:#F0FFF4;--t2:#7A9E80;--t3:#3A5040;
+  --fh:'Bebas Neue',sans-serif;--fb:'Space Grotesk',sans-serif;--fm:'DM Mono',monospace;
+}
+body{font-family:var(--fb);background:#000;display:flex;justify-content:center;align-items:center;min-height:600px;overflow:hidden}
+.phone{width:340px;height:600px;background:var(--bg);border-radius:36px;overflow:hidden;position:relative;border:1.5px solid var(--b2);box-shadow:0 0 0 8px #0A0A0A,0 0 60px rgba(0,229,160,0.07)}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:90px;height:24px;background:#000;border-radius:0 0 16px 16px;z-index:200}
+.notch-cam{width:7px;height:7px;border-radius:50%;background:#1a1a1a;border:1px solid #333;margin:8px auto 0}
+.statusbar{position:absolute;top:0;left:0;right:0;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:199;font-size:10px;font-family:var(--fm);color:var(--t2);pointer-events:none}
+
+/* SCREENS */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity 0.35s ease,transform 0.35s ease}
+.scr.on{opacity:1;pointer-events:all;transform:translateY(0)}
+
+/* SPLASH */
+#s-splash{background:var(--bg);align-items:center;justify-content:center}
+.sp-glow{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,160,0.07) 0%,transparent 70%);top:-40px;right:-60px;animation:gpulse 3s ease-in-out infinite}
+.sp-glow2{width:180px;height:180px;bottom:60px;left:-30px;animation-delay:1.2s}
+@keyframes gpulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.sp-icon{width:68px;height:68px;background:var(--g);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;animation:flt 2.2s ease-in-out infinite;box-shadow:0 0 36px rgba(0,229,160,0.35)}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.sp-title{font-family:var(--fh);font-size:50px;letter-spacing:2px;color:var(--t);line-height:1;text-align:center}
+.sp-title span{color:var(--g)}
+.sp-sub{font-size:11px;color:var(--t2);letter-spacing:.1em;text-transform:uppercase;text-align:center;margin-top:5px}
+.sp-bar{width:110px;height:2px;background:var(--b2);border-radius:1px;overflow:hidden;margin:50px auto 10px}
+.sp-fill{height:100%;background:var(--g);border-radius:1px;width:0;transition:width 2s ease-in-out}
+.sp-txt{font-size:10px;color:var(--t3);font-family:var(--fm);text-align:center;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ONBOARDING */
+#s-ob{background:var(--bg);padding-top:46px;overflow-y:auto}
+.ob-dots{display:flex;justify-content:center;gap:5px;margin-bottom:22px}
+.ob-dot{width:6px;height:6px;border-radius:3px;background:var(--b2);transition:all .3s}
+.ob-dot.on{width:20px;background:var(--g)}
+.ob-ico{width:54px;height:54px;background:var(--bg3);border:1px solid var(--b2);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.ob-ico svg{width:24px;height:24px;color:var(--g)}
+.ob-h{font-family:var(--fh);font-size:28px;letter-spacing:1px;color:var(--t);text-align:center;margin-bottom:5px}
+.ob-p{font-size:12px;color:var(--t2);line-height:1.6;text-align:center;max-width:260px;margin:0 auto}
+.ob-fields{padding:18px 22px;display:flex;flex-direction:column;gap:11px}
+.fl{display:flex;flex-direction:column;gap:5px}
+.fl label{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;font-family:var(--fm)}
+.fl input,.fl select{background:var(--bg3);border:1px solid var(--b2);border-radius:12px;padding:11px 13px;font-size:12px;font-family:var(--fb);color:var(--t);outline:none;width:100%;transition:border-color .2s}
+.fl input:focus,.fl select:focus{border-color:var(--g)}
+.fl input::placeholder{color:var(--t3)}
+.fl select option{background:var(--bg3)}
+.ob-foot{padding:14px 22px 26px;display:flex;flex-direction:column;gap:8px}
+.btn-g{background:var(--g);color:#080C0A;border:none;border-radius:14px;padding:14px;font-size:13px;font-weight:700;font-family:var(--fb);cursor:pointer;width:100%;letter-spacing:.02em;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-g:active{transform:scale(.97);background:var(--gd)}
+.btn-o{background:transparent;color:var(--t2);border:1px solid var(--b2);border-radius:14px;padding:11px;font-size:12px;font-family:var(--fb);cursor:pointer;width:100%;transition:all .15s}
+.btn-o:active{background:var(--bg3)}
+
+/* HOME */
+#s-home{background:var(--bg)}
+.home-scroll{overflow-y:auto;flex:1;padding-bottom:72px}
+.home-top{padding:36px 20px 14px;background:var(--bg2);border-bottom:1px solid var(--b)}
+.h-greet{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.1em;font-family:var(--fm);margin-bottom:3px}
+.h-name{font-family:var(--fh);font-size:30px;letter-spacing:1px;color:var(--t);line-height:1}
+.h-niche{font-size:11px;color:var(--g);margin-top:3px;font-weight:500}
+.ch-card{margin:14px 18px 0;background:var(--bg3);border:1px solid var(--b2);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
+.av{width:46px;height:46px;background:var(--g);border-radius:13px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:20px;color:var(--bg);flex-shrink:0}
+.ch-info{flex:1;min-width:0}
+.ch-nm{font-size:13px;font-weight:600;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-sub{font-size:10px;color:var(--t2);margin-top:2px;font-family:var(--fm)}
+.edit-btn{width:30px;height:30px;background:var(--b2);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;flex-shrink:0}
+.edit-btn svg{width:13px;height:13px;color:var(--t2)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 18px 0}
+.stat{background:var(--bg3);border:1px solid var(--b);border-radius:13px;padding:11px 8px;text-align:center}
+.sv{font-family:var(--fh);font-size:20px;color:var(--g)}
+.sl{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;font-family:var(--fm);margin-top:1px}
+.sec-title{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.1em;font-family:var(--fm);margin:16px 18px 9px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 18px}
+.tool{background:var(--bg3);border:1px solid var(--b);border-radius:15px;padding:13px;cursor:pointer;transition:all .18s;-webkit-tap-highlight-color:transparent}
+.tool:active{transform:scale(.95);border-color:var(--g)}
+.t-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.t-ico svg{width:16px;height:16px}
+.ig{background:rgba(0,229,160,.1);color:var(--g)}
+.ir{background:rgba(255,77,106,.1);color:var(--red)}
+.ia{background:rgba(255,184,48,.1);color:var(--amb)}
+.ib{background:rgba(100,148,255,.1);color:#6498FF}
+.t-nm{font-size:11px;font-weight:600;color:var(--t);margin-bottom:2px}
+.t-ds{font-size:9px;color:var(--t2);line-height:1.4}
+.qa-list{margin:0 18px 18px;display:flex;flex-direction:column;gap:7px}
+.qa{background:var(--bg3);border:1px solid var(--b);border-radius:13px;padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.qa:active{border-color:var(--g)}
+.qa-ico{width:30px;height:30px;background:var(--bg4);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qa-ico svg{width:14px;height:14px;color:var(--g)}
+.qa-t{font-size:11px;font-weight:500;color:var(--t)}
+.qa-s{font-size:9px;color:var(--t2);margin-top:1px}
+.qa-arr{color:var(--t3);margin-left:auto}
+
+/* BOTTOM NAV */
+.bnav{position:absolute;bottom:0;left:0;right:0;height:68px;background:var(--bg2);border-top:1px solid var(--b);display:flex;align-items:center;justify-content:space-around;padding:0 8px 10px;z-index:99}
+.bni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 14px;border-radius:10px;border:none;background:transparent;-webkit-tap-highlight-color:transparent}
+.bni svg{width:19px;height:19px;color:var(--t3);transition:color .2s}
+.bni span{font-size:9px;color:var(--t3);font-family:var(--fm);transition:color .2s}
+.bni.on svg,.bni.on span{color:var(--g)}
+.bni-dot{width:4px;height:4px;border-radius:50%;background:var(--g);display:none}
+.bni.on .bni-dot{display:block}
+
+/* TOOL / INNER SCREEN */
+#s-tool{background:var(--bg)}
+.tool-hdr{padding:36px 18px 12px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--b);background:var(--bg2)}
+.back{width:34px;height:34px;background:var(--bg3);border:1px solid var(--b2);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-style:solid;-webkit-tap-highlight-color:transparent}
+.back svg{width:15px;height:15px;color:var(--t2)}
+.tool-hdr-title{font-family:var(--fh);font-size:20px;letter-spacing:.5px;color:var(--t)}
+.tool-body{padding:16px 18px;overflow-y:auto;flex:1;padding-bottom:30px}
+/* inner form */
+.tf{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.tf label{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;font-family:var(--fm)}
+.tf input,.tf textarea,.tf select{background:var(--bg3);border:1px solid var(--b2);border-radius:12px;padding:10px 12px;font-size:12px;font-family:var(--fb);color:var(--t);outline:none;resize:none;width:100%;transition:border-color .2s}
+.tf input:focus,.tf textarea:focus,.tf select:focus{border-color:var(--g);box-shadow:0 0 0 2px rgba(0,229,160,.08)}
+.tf input::placeholder,.tf textarea::placeholder{color:var(--t3)}
+.tf select option{background:var(--bg3)}
+.gen-btn{background:var(--g);color:#080C0A;border:none;border-radius:13px;padding:13px;font-size:13px;font-weight:700;font-family:var(--fb);cursor:pointer;width:100%;margin-top:4px;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.gen-btn:active{transform:scale(.97);background:var(--gd)}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed}
+.out-box{background:var(--bg3);border:1px solid var(--b2);border-radius:12px;padding:13px;font-size:11px;line-height:1.85;color:var(--t);white-space:pre-wrap;margin-top:13px;min-height:70px}
+.out-dim{color:var(--t3);font-style:italic}
+.out-tb{display:flex;gap:7px;margin-top:9px;margin-bottom:18px}
+.out-btn{flex:1;padding:9px;border-radius:11px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-size:11px;font-family:var(--fb);cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.out-btn.pri{background:rgba(0,229,160,.1);color:var(--g);border-color:rgba(0,229,160,.25)}
+.out-btn:active{transform:scale(.97)}
+/* list items */
+.li{background:var(--bg3);border:1px solid var(--b2);border-radius:12px;padding:11px 13px;margin-bottom:7px}
+.li-top{display:flex;justify-content:space-between;align-items:flex-start}
+.li-title{font-size:12px;font-weight:600;color:var(--t);flex:1;min-width:0;margin-right:8px}
+.li-meta{font-size:10px;color:var(--t2);margin-top:3px;font-family:var(--fm)}
+.li-note{font-size:10px;color:var(--t3);margin-top:5px;line-height:1.5}
+.li-del{background:rgba(255,77,106,.1);border:none;color:var(--red);font-size:10px;border-radius:7px;padding:4px 8px;cursor:pointer;font-family:var(--fb);flex-shrink:0}
+.stag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:9px;font-weight:500}
+.st-p{background:rgba(255,184,48,.1);color:var(--amb);border:1px solid rgba(255,184,48,.2)}
+.st-a{background:rgba(0,229,160,.1);color:var(--g);border:1px solid rgba(0,229,160,.2)}
+.st-n{background:rgba(100,148,255,.1);color:#6498FF;border:1px solid rgba(100,148,255,.2)}
+.st-d{background:rgba(0,229,160,.08);color:#4DCAA0;border:1px solid rgba(0,229,160,.15)}
+.st-x{background:rgba(255,77,106,.1);color:var(--red);border:1px solid rgba(255,77,106,.2)}
+/* checklist item */
+.cli{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--b);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cli:last-child{border:none}
+.clk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--b2);flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.clk.done{background:var(--g);border-color:var(--g)}
+.clk.done::after{content:'';display:block;width:4px;height:8px;border:1.5px solid #080C0A;border-left:none;border-top:none;transform:rotate(45deg) translate(-1px,-1px)}
+.cl-txt{font-size:11px;color:var(--t2);transition:all .2s;flex:1}
+.cli.done .cl-txt{text-decoration:line-through;color:var(--t3)}
+/* toast */
+.toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--g);color:#080C0A;font-size:11px;font-weight:600;font-family:var(--fb);padding:8px 18px;border-radius:20px;white-space:nowrap;z-index:999;opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* section header */
+.sec-hdr{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.08em;font-family:var(--fm);margin:14px 0 9px}
+/* empty */
+.empty{text-align:center;padding:28px 16px;color:var(--t3);font-size:11px;line-height:1.7}
+/* profile avatar big */
+.pav{width:64px;height:64px;background:var(--g);border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:26px;color:#080C0A;margin:0 auto 12px}
+.p-name{font-family:var(--fh);font-size:24px;color:var(--t);text-align:center}
+.p-niche{font-size:11px;color:var(--t2);text-align:center;margin-top:2px;margin-bottom:18px}
+</style>
+
+<div class="phone" id="phone">
+  <div class="notch"><div class="notch-cam"></div></div>
+  <div class="statusbar">
+    <span style="font-weight:500" id="clock">9:41</span>
+    <div style="display:flex;gap:5px;align-items:center">
+      <svg width="12" height="9" viewBox="0 0 12 9" fill="currentColor"><rect x="0" y="4" width="2" height="5" rx=".5"/><rect x="3" y="2.5" width="2" height="6.5" rx=".5"/><rect x="6" y="1" width="2" height="8" rx=".5"/><rect x="9" y="0" width="2" height="9" rx=".5" opacity=".3"/></svg>
+      <svg width="13" height="9" viewBox="0 0 24 12" fill="currentColor"><rect x="0" y="1" width="20" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1.5" y="2.5" width="13" height="7" rx="1"/><path d="M21 4.5v3a1.5 1.5 0 000-3z"/></svg>
+    </div>
+  </div>
+
+  <!-- SPLASH -->
+  <div class="scr on" id="s-splash">
+    <div class="sp-glow"></div>
+    <div class="sp-glow sp-glow2"></div>
+    <div style="position:relative;z-index:2;text-align:center">
+      <div class="sp-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect x="3" y="3" width="12" height="12" rx="3" fill="#080C0A"/>
+          <rect x="17" y="3" width="12" height="12" rx="3" fill="#080C0A" opacity=".6"/>
+          <rect x="3" y="17" width="12" height="12" rx="3" fill="#080C0A" opacity=".6"/>
+          <path d="M20 20h8M24 16v8" stroke="#080C0A" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="sp-title">Creator<span>Studio</span></div>
+      <div class="sp-sub">Your YouTube OS</div>
+      <div class="sp-bar"><div class="sp-fill" id="sp-fill"></div></div>
+      <div class="sp-txt" id="sp-txt">Loading...</div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div class="scr" id="s-ob">
+    <div style="padding:44px 22px 0">
+      <div class="ob-dots">
+        <div class="ob-dot on" id="od0"></div>
+        <div class="ob-dot" id="od1"></div>
+        <div class="ob-dot" id="od2"></div>
+      </div>
+      <div class="ob-ico" id="ob-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4M12 18v4M4 12H0M24 12h-4"/><circle cx="12" cy="12" r="5"/></svg>
+      </div>
+      <div class="ob-h" id="ob-h">Welcome</div>
+      <div class="ob-p" id="ob-p">The all-in-one studio for YouTubers serious about growing their channel.</div>
+    </div>
+    <div class="ob-fields" id="ob-fields"></div>
+    <div style="flex:1"></div>
+    <div class="ob-foot">
+      <button class="btn-g" id="ob-btn" onclick="obNext()">
+        <span id="ob-btn-txt">Get Started</span>
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7.5h9M9 3.5l4 4-4 4"/></svg>
+      </button>
+      <button class="btn-o" id="ob-skip" onclick="goHome()">Skip for now</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="scr" id="s-home">
+    <div class="home-scroll" id="home-scroll">
+      <div class="home-top">
+        <div class="h-greet" id="h-greet">Good morning</div>
+        <div class="h-name" id="h-name">Creator</div>
+        <div class="h-niche" id="h-niche">Welcome to Creator Studio</div>
+        <div class="ch-card">
+          <div class="av" id="h-av">CS</div>
+          <div class="ch-info">
+            <div class="ch-nm" id="h-chname">Your Channel</div>
+            <div class="ch-sub" id="h-subs">0 subscribers</div>
+          </div>
+          <button class="edit-btn" onclick="openTool('profile')">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 2l3 3-8 8H3v-3L11 2z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="sv" id="h-st-scr">0</div><div class="sl">Scripts</div></div>
+        <div class="stat"><div class="sv" id="h-st-id">0</div><div class="sl">Ideas</div></div>
+        <div class="stat"><div class="sv" id="h-st-dl">0</div><div class="sl">Deals</div></div>
+        <div class="stat"><div class="sv" id="h-st-cl">0%</div><div class="sl">Checklist</div></div>
+      </div>
+      <div class="sec-title">AI Tools</div>
+      <div class="tool-grid">
+        <div class="tool" onclick="openTool('script')">
+          <div class="t-ico ig"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 7h8M2 10h5"/><path d="M11 9l2 2-2 2"/></svg></div>
+          <div class="t-nm">Script writer</div>
+          <div class="t-ds">Full AI scripts in seconds</div>
+        </div>
+        <div class="tool" onclick="openTool('seo')">
+          <div class="t-ico ib"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg></div>
+          <div class="t-nm">Title & SEO</div>
+          <div class="t-ds">Titles, tags, description</div>
+        </div>
+        <div class="tool" onclick="openTool('hook')">
+          <div class="t-ico ia"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v3M8 11v3M2 8h3M11 8h3"/><circle cx="8" cy="8" r="3"/></svg></div>
+          <div class="t-nm">Hook generator</div>
+          <div class="t-ds">Stop the scroll fast</div>
+        </div>
+        <div class="tool" onclick="openTool('thumb')">
+          <div class="t-ico ir"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1.5"/><circle cx="5" cy="7" r="1.5"/><path d="M1 11l4-3 3 2 3-3 4 4"/></svg></div>
+          <div class="t-nm">Thumbnail ideas</div>
+          <div class="t-ds">5 scroll-stopping concepts</div>
+        </div>
+      </div>
+      <div class="sec-title">Your workspace</div>
+      <div class="qa-list">
+        <div class="qa" onclick="openTool('scripts')">
+          <div class="qa-ico"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 1.5h9a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1v-11a1 1 0 011-1z"/><path d="M5 6h5M5 9h3"/></svg></div>
+          <div><div class="qa-t">Scripts library</div><div class="qa-s" id="qa-scr-s">0 scripts saved</div></div>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" class="qa-arr"><path d="M4 2l4 4-4 4"/></svg>
+        </div>
+        <div class="qa" onclick="openTool('ideas')">
+          <div class="qa-ico"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7.5" cy="6" r="4"/><path d="M5.5 11h4M6.5 13h2"/></svg></div>
+          <div><div class="qa-t">Ideas bank</div><div class="qa-s" id="qa-id-s">0 ideas saved</div></div>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" class="qa-arr"><path d="M4 2l4 4-4 4"/></svg>
+        </div>
+        <div class="qa" onclick="openTool('deals')">
+          <div class="qa-ico"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 4.5h12l-1 8.5H2.5l-1-8.5zM5 4.5V3a1 1 0 011-1h3a1 1 0 011 1v1.5"/></svg></div>
+          <div><div class="qa-t">Brand deals</div><div class="qa-s" id="qa-dl-s">0 deals tracked</div></div>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" class="qa-arr"><path d="M4 2l4 4-4 4"/></svg>
+        </div>
+        <div class="qa" onclick="openTool('reply')">
+          <div class="qa-ico"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 2.5h12a1 1 0 011 1v7a1 1 0 01-1 1H5l-3.5 2.5V3.5a1 1 0 011-1z"/></svg></div>
+          <div><div class="qa-t">Comment replies</div><div class="qa-s">Reply fast, stay consistent</div></div>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" class="qa-arr"><path d="M4 2l4 4-4 4"/></svg>
+        </div>
+        <div class="qa" onclick="openTool('checklist')">
+          <div class="qa-ico"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l2 2 3-3.5M2 9.5l2 2 3-3.5M10 6h3M10 11h3"/></svg></div>
+          <div><div class="qa-t">Upload checklist</div><div class="qa-s">Don't leave views on the table</div></div>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" class="qa-arr"><path d="M4 2l4 4-4 4"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="bnav">
+      <button class="bni on" id="bn-home" onclick="showHome()">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l7-6 7 6v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9z"/></svg>
+        <span>Home</span><div class="bni-dot"></div>
+      </button>
+      <button class="bni" id="bn-scripts" onclick="openTool('scripts')">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2h12a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M7 8h6M7 12h4"/></svg>
+        <span>Scripts</span>
+      </button>
+      <button class="bni" id="bn-deals" onclick="openTool('deals')">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h16l-2 11H4L2 6zM7 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+        <span>Deals</span>
+      </button>
+      <button class="bni" id="bn-profile" onclick="openTool('profile')">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="4"/><path d="M3 18c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOOL SCREEN -->
+  <div class="scr" id="s-tool">
+    <div class="tool-hdr">
+      <div class="back" onclick="goBack()">
+        <svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3L5 7.5l5 4.5"/></svg>
+      </div>
+      <div class="tool-hdr-title" id="tool-hdr-title">Tool</div>
+    </div>
+    <div class="tool-body" id="tool-body"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+var S = {
+  channel: {name:'',niche:'',subs:'',freq:'1 video/week'},
+  scripts: [],
+  ideas: [],
+  deals: [],
+  checks: [],
+  loaded: false
+};
+var obStep = 0;
+var currentTool = '';
+var CL = [
+  'Title under 60 chars with main keyword',
+  'Custom thumbnail uploaded — clear & bold',
+  'Description 300+ words with timestamps',
+  '10–15 keyword tags added',
+  'End screen & cards set up',
+  'Subtitles uploaded or reviewed',
+  'Scheduled at your best upload time',
+  'Pinned comment ready to post',
+  'Community post drafted',
+  'Cross-posted to other platforms',
+  'Short/Reel cut from video',
+  'Replied to top comments from last video'
+];
+
+// ── STORAGE ────────────────────────────────────────────────────────────────
+async function ls(k){try{var r=await window.storage.get(k);return r?JSON.parse(r.value):null;}catch(e){return null;}}
+async function ss(k,v){try{await window.storage.set(k,JSON.stringify(v));}catch(e){}}
+
+async function loadAll(){
+  var r=await Promise.all([ls('v3_ch'),ls('v3_sc'),ls('v3_id'),ls('v3_dl'),ls('v3_ck')]);
+  if(r[0])S.channel=r[0];
+  if(r[1])S.scripts=r[1];
+  if(r[2])S.ideas=r[2];
+  if(r[3])S.deals=r[3];
+  S.checks=r[4]&&r[4].length===CL.length?r[4]:CL.map(function(){return false;});
+  S.loaded=true;
+}
+async function saveChannel(){await ss('v3_ch',S.channel);}
+async function saveScripts(){await ss('v3_sc',S.scripts);}
+async function saveIdeas(){await ss('v3_id',S.ideas);}
+async function saveDeals(){await ss('v3_dl',S.deals);}
+async function saveChecks(){await ss('v3_ck',S.checks);}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5);}
+function today(){return new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
+function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function initials(n){return (n||'CS').substring(0,2).toUpperCase();}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+function show(id){
+  document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on');});
+  document.getElementById(id).classList.add('on');
+}
+function setClock(){
+  var now=new Date();
+  var h=now.getHours(),m=now.getMinutes();
+  document.getElementById('clock').textContent=h+':'+(m<10?'0':'')+m;
+}
+
+// ── SPLASH ─────────────────────────────────────────────────────────────────
+var spMsgs=['Loading AI tools...','Setting up workspace...','Syncing your data...','Almost ready...'];
+var spI=0;
+function splashAnim(){
+  document.getElementById('sp-txt').textContent=spMsgs[spI%spMsgs.length];
+  spI++;
+  if(spI<=spMsgs.length)setTimeout(splashAnim,500);
+}
+
+async function startApp(){
+  setClock();setInterval(setClock,30000);
+  document.getElementById('sp-fill').style.width='100%';
+  splashAnim();
+  await loadAll();
+  setTimeout(function(){
+    if(!S.channel.name){obStep=0;renderOb();show('s-ob');}
+    else{goHome();}
+  },2300);
+}
+
+// ── ONBOARDING ─────────────────────────────────────────────────────────────
+var obData=[
+  {h:'Welcome',p:'The all-in-one studio for YouTubers serious about growing.',fields:''},
+  {h:'Your Channel',p:'Tell us your channel name and subscriber count.',fields:'channel'},
+  {h:'Your Niche',p:'What content do you make? We personalize AI tools for you.',fields:'niche'},
+];
+function renderOb(){
+  [0,1,2].forEach(function(i){
+    document.getElementById('od'+i).classList.toggle('on',i===obStep);
+  });
+  var d=obData[obStep];
+  document.getElementById('ob-h').textContent=d.h;
+  document.getElementById('ob-p').textContent=d.p;
+  document.getElementById('ob-btn-txt').textContent=obStep===2?'Launch App →':'Continue';
+  document.getElementById('ob-skip').style.display=obStep===0?'block':'none';
+  var f=document.getElementById('ob-fields');
+  if(d.fields==='channel'){
+    f.innerHTML='<div class="fl"><label>Channel name</label><input id="ob-ch" type="text" placeholder="e.g. TechWithRaj" value="'+esc(S.channel.name)+'"></div><div class="fl"><label>Subscribers</label><input id="ob-subs" type="text" placeholder="e.g. 25,000" value="'+esc(S.channel.subs)+'"></div>';
+  }else if(d.fields==='niche'){
+    f.innerHTML='<div class="fl"><label>Your niche</label><input id="ob-ni" type="text" placeholder="e.g. tech, finance, lifestyle" value="'+esc(S.channel.niche)+'"></div><div class="fl"><label>Upload frequency</label><select id="ob-freq"><option>1 video/week</option><option>2 videos/week</option><option>3 videos/week</option><option>Daily</option></select></div>';
+    if(S.channel.freq){var sel=document.getElementById('ob-freq');if(sel){sel.value=S.channel.freq;}}
+  }else{f.innerHTML='';}
+}
+async function obNext(){
+  if(obStep===1){
+    var ch=document.getElementById('ob-ch');var sb=document.getElementById('ob-subs');
+    if(ch&&ch.value.trim())S.channel.name=ch.value.trim();
+    if(sb&&sb.value.trim())S.channel.subs=sb.value.trim();
+  }
+  if(obStep===2){
+    var ni=document.getElementById('ob-ni');var fr=document.getElementById('ob-freq');
+    if(ni&&ni.value.trim())S.channel.niche=ni.value.trim();
+    if(fr)S.channel.freq=fr.value;
+    await saveChannel();
+    goHome();return;
+  }
+  obStep++;renderOb();
+}
+
+// ── HOME ───────────────────────────────────────────────────────────────────
+function goHome(){
+  show('s-home');
+  updateHome();
+  document.querySelectorAll('.bni').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('bn-home').classList.add('on');
+}
+function showHome(){goHome();}
+
+function updateHome(){
+  var h=new Date().getHours();
+  document.getElementById('h-greet').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('h-name').textContent=S.channel.name||'Creator';
+  document.getElementById('h-niche').textContent=S.channel.niche?(S.channel.niche+' creator'):'Tap edit to set up your channel';
+  document.getElementById('h-av').textContent=initials(S.channel.name);
+  document.getElementById('h-chname').textContent=S.channel.name||'Your Channel';
+  document.getElementById('h-subs').textContent=(S.channel.subs||'0')+' subscribers';
+  document.getElementById('h-st-scr').textContent=S.scripts.length;
+  document.getElementById('h-st-id').textContent=S.ideas.length;
+  document.getElementById('h-st-dl').textContent=S.deals.length;
+  var done=S.checks.filter(function(c){return c;}).length;
+  document.getElementById('h-st-cl').textContent=Math.round(done/CL.length*100)+'%';
+  document.getElementById('qa-scr-s').textContent=S.scripts.length+' scripts saved';
+  document.getElementById('qa-id-s').textContent=S.ideas.length+' ideas saved';
+  document.getElementById('qa-dl-s').textContent=S.deals.length+' deals tracked';
+}
+
+// ── TOOL ROUTER ───────────────────────────────────────────────────────────
+var toolTitles={
+  script:'Script Writer',seo:'Title & SEO',hook:'Hook Generator',thumb:'Thumbnail Ideas',
+  reply:'Comment Replies',scripts:'Scripts Library',ideas:'Ideas Bank',deals:'Brand Deals',
+  checklist:'Upload Checklist',profile:'Channel Profile'
+};
+function openTool(id){
+  currentTool=id;
+  document.querySelectorAll('.bni').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('tool-hdr-title').textContent=toolTitles[id]||id;
+  document.getElementById('tool-body').innerHTML=buildTool(id);
+  show('s-tool');
+}
+function goBack(){
+  updateHome();show('s-home');
+  document.querySelectorAll('.bni').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('bn-home').classList.add('on');
+}
+
+// ── TOOL BUILDER ─────────────────────────────────────────────────────────
+function buildTool(id){
+  if(id==='script')return buildScript();
+  if(id==='seo')return buildSEO();
+  if(id==='hook')return buildHook();
+  if(id==='thumb')return buildThumb();
+  if(id==='reply')return buildReply();
+  if(id==='scripts')return buildScripts();
+  if(id==='ideas')return buildIdeas();
+  if(id==='deals')return buildDeals();
+  if(id==='checklist')return buildChecklist();
+  if(id==='profile')return buildProfile();
+  return '<div class="empty">Coming soon</div>';
+}
+
+function aiForm(fields,btnTxt,fn,outId){
+  var html='';
+  fields.forEach(function(f){
+    html+='<div class="tf"><label>'+f.label+'</label>';
+    if(f.type==='select'){html+='<select id="'+f.id+'">'+f.opts.map(function(o){return'<option>'+o+'</option>';}).join('')+'</select>';}
+    else if(f.type==='textarea'){html+='<textarea id="'+f.id+'" rows="'+(f.rows||3)+'" placeholder="'+esc(f.ph||'')+'"></textarea>';}
+    else{html+='<input type="text" id="'+f.id+'" placeholder="'+esc(f.ph||'')+'">';}
+    html+='</div>';
+  });
+  html+='<button class="gen-btn" id="gen-btn" onclick="'+fn+'()">'+btnTxt+'</button>';
+  html+='<div class="out-box out-dim" id="'+outId+'">Result will appear here...</div>';
+  html+='<div class="out-tb" id="out-tb" style="display:none"><button class="out-btn" onclick="copyOut()">Copy</button><button class="out-btn pri" id="save-btn" style="display:none"></button></div>';
+  return html;
+}
+
+function buildScript(){
+  return '<div class="tf"><label>Video topic</label><input type="text" id="f-topic" placeholder="e.g. 5 mistakes new YouTubers make"></div>'+
+    '<div class="tf"><label>Tone</label><select id="f-tone"><option>Conversational</option><option>Informative</option><option>Entertaining</option><option>Motivational</option></select></div>'+
+    '<div class="tf"><label>Duration</label><select id="f-dur"><option>Short (3–5 min)</option><option>Medium (8–12 min)</option><option>Long (15–20 min)</option></select></div>'+
+    '<div class="tf"><label>Hook style</label><select id="f-hook"><option>Question hook</option><option>Shocking stat</option><option>Story hook</option><option>Bold promise</option></select></div>'+
+    '<button class="gen-btn" onclick="doScript()">Generate Script ↗</button>'+
+    '<div class="out-box out-dim" id="ai-out">Your script will appear here...</div>'+
+    '<div class="out-tb" id="out-tb" style="display:none">'+
+      '<button class="out-btn" onclick="copyOut()">Copy</button>'+
+      '<button class="out-btn pri" onclick="doSaveScript()">Save to Library</button>'+
+    '</div>';
+}
+
+function buildSEO(){
+  return '<div class="tf"><label>What is your video about?</label><textarea id="f-desc" rows="3" placeholder="Describe your video in detail..."></textarea></div>'+
+    '<div class="tf"><label>Niche</label><input type="text" id="f-niche" placeholder="e.g. tech reviews, personal finance"></div>'+
+    '<div class="tf"><label>Trigger emotion</label><select id="f-emo"><option>Curiosity</option><option>Shock</option><option>Inspiration</option><option>FOMO</option><option>Humor</option></select></div>'+
+    '<button class="gen-btn" onclick="doSEO()">Generate Full SEO Package ↗</button>'+
+    '<div class="out-box out-dim" id="ai-out">Titles, tags, description appear here...</div>'+
+    '<div class="out-tb" id="out-tb" style="display:none"><button class="out-btn pri" onclick="copyOut()">Copy All</button></div>';
+}
+
+function buildHook(){
+  return '<div class="tf"><label>Video topic</label><input type="text" id="f-topic" placeholder="e.g. How to grow on YouTube with 0 subs"></div>'+
+    '<div class="tf"><label>Target audience</label><input type="text" id="f-aud" placeholder="e.g. beginner YouTubers"></div>'+
+    '<div class="tf"><label>Style</label><select id="f-style"><option>All styles (recommended)</option><option>Question hooks</option><option>Shocking stat</option><option>Story hooks</option><option>Bold promise</option></select></div>'+
+    '<button class="gen-btn" onclick="doHook()">Generate 10 Hooks ↗</button>'+
+    '<div class="out-box out-dim" id="ai-out">Your hooks will appear here...</div>'+
+    '<div class="out-tb" id="out-tb" style="display:none"><button class="out-btn pri" onclick="copyOut()">Copy All</button></div>';
+}
+
+function buildThumb(){
+  return '<div class="tf"><label>Video topic</label><input type="text" id="f-topic" placeholder="e.g. I tried every productivity method for 30 days"></div>'+
+    '<div class="tf"><label>Thumbnail style</label><select id="f-style"><option>High contrast & bold</option><option>Minimal & clean</option><option>Before & after split</option><option>Curiosity gap</option></select></div>'+
+    '<div class="tf"><label>Face in thumbnail</label><select id="f-face"><option>Yes — reaction face</option><option>Yes — pointing</option><option>No — text only</option><option>No — product shot</option></select></div>'+
+    '<button class="gen-btn" onclick="doThumb()">Generate 5 Concepts ↗</button>'+
+    '<div class="out-box out-dim" id="ai-out">Thumbnail concepts appear here...</div>'+
+    '<div class="out-tb" id="out-tb" style="display:none"><button class="out-btn pri" onclick="copyOut()">Copy Ideas</button></div>';
+}
+
+function buildReply(){
+  return '<div class="tf"><label>Viewer comment</label><textarea id="f-cm" rows="3" placeholder="Paste the viewer comment here..."></textarea></div>'+
+    '<div class="tf"><label>Your channel vibe</label><select id="f-vibe"><option>Friendly & warm</option><option>Funny & casual</option><option>Professional</option><option>Hype & energetic</option></select></div>'+
+    '<div class="tf"><label>Reply type</label><select id="f-rtype"><option>Grateful response</option><option>Answer a question</option><option>Handle criticism</option><option>Witty comeback</option></select></div>'+
+    '<button class="gen-btn" onclick="doReply()">Generate Reply ↗</button>'+
+    '<div class="out-box out-dim" id="ai-out">Your reply appears here...</div>'+
+    '<div class="out-tb" id="out-tb" style="display:none"><button class="out-btn pri" onclick="copyOut()">Copy Reply</button></div>';
+}
+
+function buildScripts(){
+  var html='<div class="sec-hdr">'+S.scripts.length+' scripts saved</div>';
+  if(!S.scripts.length)return html+'<div class="empty">No scripts yet.<br>Use Script Writer to create one.</div>';
+  S.scripts.slice().reverse().forEach(function(s){
+    html+='<div class="li">'+
+      '<div class="li-top"><div class="li-title">'+esc(s.title)+'</div><button class="li-del" onclick="delScript(\''+s.id+'\')">Delete</button></div>'+
+      '<div class="li-meta">'+esc(s.tone)+' · '+s.date+'</div>'+
+      '<div class="li-note">'+esc(s.content.substring(0,90))+'...</div>'+
+      '<button style="margin-top:8px;padding:6px 12px;border-radius:9px;border:1px solid var(--b2);background:transparent;color:var(--g);font-size:10px;font-family:var(--fb);cursor:pointer;" onclick="viewScript(\''+s.id+'\')">View full script</button>'+
+    '</div>';
+  });
+  return html;
+}
+
+function buildIdeas(){
+  var html='<div class="tf"><label>Idea title</label><input type="text" id="f-idtitle" placeholder="e.g. How I hit 100K subscribers"></div>'+
+    '<div class="tf"><label>Format</label><select id="f-idfmt"><option>Tutorial</option><option>Vlog</option><option>Challenge</option><option>Review</option><option>Reaction</option><option>Storytime</option><option>Short</option></select></div>'+
+    '<div class="tf"><label>Notes / hook</label><textarea id="f-idnote" rows="2" placeholder="Quick note on why this works..."></textarea></div>'+
+    '<button class="gen-btn" onclick="doSaveIdea()">Save Idea</button>'+
+    '<div class="sec-hdr">Saved ideas ('+S.ideas.length+')</div>';
+  if(!S.ideas.length){html+='<div class="empty">No ideas saved yet.<br>Capture your next idea above!</div>';return html;}
+  S.ideas.slice().reverse().forEach(function(i){
+    html+='<div class="li"><div class="li-top"><div class="li-title">'+esc(i.title)+'</div><button class="li-del" onclick="delIdea(\''+i.id+'\')">Delete</button></div>'+
+      '<div class="li-meta">'+esc(i.format)+' · '+i.date+'</div>'+
+      (i.note?'<div class="li-note">'+esc(i.note)+'</div>':'')+
+      '<button style="margin-top:8px;padding:6px 12px;border-radius:9px;border:1px solid rgba(0,229,160,.25);background:rgba(0,229,160,.08);color:var(--g);font-size:10px;font-family:var(--fb);cursor:pointer;" onclick="useIdea(\''+i.id+'\')">Write script from this →</button>'+
+    '</div>';
+  });
+  return html;
+}
+
+function buildDeals(){
+  var stag={Pending:'st-p',Negotiating:'st-n',Active:'st-a',Completed:'st-d',Declined:'st-x'};
+  var html='<div class="tf"><label>Brand name</label><input type="text" id="f-dbrand" placeholder="e.g. Notion, NordVPN"></div>'+
+    '<div class="tf"><label>Deal amount</label><input type="text" id="f-damt" placeholder="e.g. ₹25,000"></div>'+
+    '<div class="tf"><label>Collaboration type</label><select id="f-dtype"><option>Dedicated video</option><option>Mid-roll integration</option><option>Product review</option><option>Ambassador</option></select></div>'+
+    '<div class="tf"><label>Status</label><select id="f-dstatus"><option>Pending</option><option>Negotiating</option><option>Active</option><option>Completed</option><option>Declined</option></select></div>'+
+    '<div class="tf"><label>Notes / deliverables</label><textarea id="f-dnotes" rows="2" placeholder="Requirements, deadline, contact..."></textarea></div>'+
+    '<button class="gen-btn" onclick="doSaveDeal()">Add Deal</button>'+
+    '<div class="sec-hdr">All deals ('+S.deals.length+')</div>';
+  if(!S.deals.length){html+='<div class="empty">No deals tracked yet.<br>Add your first sponsorship above!</div>';return html;}
+  S.deals.slice().reverse().forEach(function(d){
+    html+='<div class="li"><div class="li-top">'+
+      '<div><div class="li-title">'+esc(d.brand)+'</div><div class="li-meta">'+esc(d.type)+'</div></div>'+
+      '<button class="li-del" onclick="delDeal(\''+d.id+'\')">Delete</button></div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">'+
+        '<span style="font-size:13px;color:var(--g);font-family:var(--fm);font-weight:500">'+(d.amount?esc(d.amount):'—')+'</span>'+
+        '<span class="stag '+(stag[d.status]||'st-p')+'">'+d.status+'</span>'+
+      '</div>'+
+      (d.notes?'<div class="li-note">'+esc(d.notes.substring(0,60))+'</div>':'')+
+    '</div>';
+  });
+  return html;
+}
+
+function buildChecklist(){
+  var done=S.checks.filter(function(c){return c;}).length;
+  var pct=Math.round(done/CL.length*100);
+  var html='<div style="margin-bottom:14px">'+
+    '<div style="display:flex;justify-content:space-between;margin-bottom:6px">'+
+      '<span style="font-size:11px;color:var(--t2)">Progress</span>'+
+      '<span style="font-size:11px;color:var(--g);font-family:var(--fm)">'+done+'/'+CL.length+' · '+pct+'%</span>'+
+    '</div>'+
+    '<div style="height:5px;background:var(--b2);border-radius:3px;overflow:hidden">'+
+      '<div style="height:100%;background:var(--g);width:'+pct+'%;border-radius:3px;transition:width .4s ease"></div>'+
+    '</div></div>';
+  CL.forEach(function(item,i){
+    html+='<div class="cli'+(S.checks[i]?' done':'')+'" onclick="toggleCL('+i+')">'+
+      '<div class="clk'+(S.checks[i]?' done':'')+'"></div>'+
+      '<span class="cl-txt">'+esc(item)+'</span>'+
+    '</div>';
+  });
+  html+='<button style="margin-top:14px;padding:10px;border-radius:11px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-size:11px;font-family:var(--fb);cursor:pointer;width:100%;" onclick="resetCL()">Reset for next video</button>';
+  return html;
+}
+
+function buildProfile(){
+  return '<div style="text-align:center;margin-bottom:20px">'+
+    '<div class="pav" id="pav-big">'+initials(S.channel.name)+'</div>'+
+    '<div class="p-name">'+esc(S.channel.name||'Your Channel')+'</div>'+
+    '<div class="p-niche">'+esc(S.channel.niche||'No niche set yet')+'</div>'+
+  '</div>'+
+  '<div class="tf"><label>Channel name</label><input type="text" id="p-chname" value="'+esc(S.channel.name)+'" placeholder="e.g. TechWithRaj"></div>'+
+  '<div class="tf"><label>Niche</label><input type="text" id="p-niche" value="'+esc(S.channel.niche)+'" placeholder="e.g. tech, finance, lifestyle"></div>'+
+  '<div class="tf"><label>Subscribers</label><input type="text" id="p-subs" value="'+esc(S.channel.subs)+'" placeholder="e.g. 28,000"></div>'+
+  '<div class="tf"><label>Upload frequency</label>'+
+    '<select id="p-freq">'+
+      ['1 video/week','2 videos/week','3 videos/week','Daily'].map(function(o){return'<option'+(S.channel.freq===o?' selected':'')+'>'+o+'</option>';}).join('')+
+    '</select>'+
+  '</div>'+
+  '<button class="gen-btn" onclick="doSaveProfile()">Save Profile</button>';
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────
+async function doSaveProfile(){
+  var n=document.getElementById('p-chname');
+  var ni=document.getElementById('p-niche');
+  var sb=document.getElementById('p-subs');
+  var fr=document.getElementById('p-freq');
+  S.channel.name=n?n.value.trim():S.channel.name;
+  S.channel.niche=ni?ni.value.trim():S.channel.niche;
+  S.channel.subs=sb?sb.value.trim():S.channel.subs;
+  S.channel.freq=fr?fr.value:S.channel.freq;
+  await saveChannel();
+  // update avatar preview in profile screen
+  var pav=document.getElementById('pav-big');
+  if(pav)pav.textContent=initials(S.channel.name);
+  var pname=document.querySelector('.p-name');
+  if(pname)pname.textContent=S.channel.name||'Your Channel';
+  var pni=document.querySelector('.p-niche');
+  if(pni)pni.textContent=S.channel.niche||'No niche set yet';
+  toast('Profile saved!');
+}
+
+async function doSaveIdea(){
+  var t=document.getElementById('f-idtitle');
+  var fmt=document.getElementById('f-idfmt');
+  var nt=document.getElementById('f-idnote');
+  if(!t||!t.value.trim()){toast('Please enter an idea title');return;}
+  S.ideas.push({id:uid(),title:t.value.trim(),format:fmt?fmt.value:'Tutorial',note:nt?nt.value.trim():'',date:today()});
+  await saveIdeas();
+  toast('Idea saved!');
+  openTool('ideas');
+}
+
+async function doSaveDeal(){
+  var b=document.getElementById('f-dbrand');
+  if(!b||!b.value.trim()){toast('Please enter a brand name');return;}
+  var amt=document.getElementById('f-damt');
+  var typ=document.getElementById('f-dtype');
+  var sts=document.getElementById('f-dstatus');
+  var nt=document.getElementById('f-dnotes');
+  S.deals.push({id:uid(),brand:b.value.trim(),amount:amt?amt.value.trim():'',type:typ?typ.value:'Dedicated video',status:sts?sts.value:'Pending',notes:nt?nt.value.trim():'',date:today()});
+  await saveDeals();
+  toast('Deal saved!');
+  openTool('deals');
+}
+
+async function delScript(id){
+  S.scripts=S.scripts.filter(function(s){return s.id!==id;});
+  await saveScripts();toast('Script deleted');openTool('scripts');
+}
+async function delIdea(id){
+  S.ideas=S.ideas.filter(function(i){return i.id!==id;});
+  await saveIdeas();toast('Idea deleted');openTool('ideas');
+}
+async function delDeal(id){
+  S.deals=S.deals.filter(function(d){return d.id!==id;});
+  await saveDeals();toast('Deal deleted');openTool('deals');
+}
+
+function useIdea(id){
+  var idea=S.ideas.find(function(i){return i.id===id;});
+  if(!idea)return;
+  openTool('script');
+  setTimeout(function(){var t=document.getElementById('f-topic');if(t)t.value=idea.title;},100);
+}
+
+function viewScript(id){
+  var s=S.scripts.find(function(x){return x.id===id;});
+  if(!s)return;
+  var tb=document.getElementById('tool-body');
+  if(!tb)return;
+  tb.innerHTML='<div style="font-family:var(--fh);font-size:18px;color:var(--t);margin-bottom:4px">'+esc(s.title)+'</div>'+
+    '<div style="font-size:10px;color:var(--t2);font-family:var(--fm);margin-bottom:14px">'+esc(s.tone)+' · '+s.date+'</div>'+
+    '<div class="out-box" style="min-height:200px;max-height:340px;overflow-y:auto">'+esc(s.content)+'</div>'+
+    '<div class="out-tb"><button class="out-btn" onclick="openTool(\'scripts\')">← Back</button>'+
+    '<button class="out-btn pri" onclick="navigator.clipboard.writeText(document.querySelector(\'.out-box\').textContent).then(function(){toast(\'Copied!\')})">Copy Script</button></div>';
+}
+
+async function toggleCL(i){
+  S.checks[i]=!S.checks[i];
+  await saveChecks();
+  openTool('checklist');
+}
+async function resetCL(){
+  S.checks=CL.map(function(){return false;});
+  await saveChecks();
+  toast('Checklist reset!');
+  openTool('checklist');
+}
+
+// ── AI CALLS ──────────────────────────────────────────────────────────────
+function getVal(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+function setOut(msg,dim){
+  var o=document.getElementById('ai-out');
+  if(o){o.textContent=msg;o.className='out-box'+(dim?' out-dim':'');}
+}
+function showTb(){var t=document.getElementById('out-tb');if(t)t.style.display='flex';}
+function disableBtn(v){var b=document.getElementById('gen-btn');if(b)b.disabled=v;}
+function copyOut(){
+  var o=document.getElementById('ai-out');
+  if(o)navigator.clipboard.writeText(o.textContent).then(function(){toast('Copied!');}).catch(function(){});
+}
+
+async function callAI(prompt){
+  var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+  var d=await r.json();
+  return d.content?.map(function(b){return b.text||'';}).join('')||'No response.';
+}
+
+async function doScript(){
+  var topic=getVal('f-topic');
+  if(!topic){toast('Please enter a video topic');return;}
+  setOut('Writing your script...✍️',true);disableBtn(true);
+  try{
+    var text=await callAI('Write a complete YouTube '+getVal('f-dur')+' '+getVal('f-tone').toLowerCase()+' video script titled: "'+topic+'". Use a '+getVal('f-hook')+' as the opening hook.\n\nStructure: Hook (30s) → Intro with subscribe mention → 3–5 main sections with transitions → Summary → Strong CTA → Outro.\n\nInclude [ON SCREEN TEXT] and [B-ROLL] cues. Write it naturally for speaking aloud. Make every section engaging.');
+    setOut(text,false);showTb();
+  }catch(e){setOut('Error: '+e.message,true);}
+  disableBtn(false);
+}
+
+async function doSaveScript(){
+  var o=document.getElementById('ai-out');
+  if(!o||o.classList.contains('out-dim')){toast('Generate a script first');return;}
+  var topic=getVal('f-topic')||'Script';
+  var title=prompt('Name this script:',topic)||topic;
+  S.scripts.push({id:uid(),title:title,topic:topic,tone:getVal('f-tone')||'Conversational',content:o.textContent,date:today()});
+  await saveScripts();
+  toast('Saved to Scripts library!');
+}
+
+async function doSEO(){
+  var desc=getVal('f-desc');
+  if(!desc){toast('Please describe your video');return;}
+  setOut('Generating SEO package...🔍',true);disableBtn(true);
+  try{
+    var text=await callAI('Create a full YouTube SEO package.\nVideo: '+desc+'\nNiche: '+(getVal('f-niche')||'general')+'\nEmotion to trigger: '+getVal('f-emo')+'\n\nProvide:\n1. FIVE click-worthy titles (under 60 chars each, numbered)\n2. SEO description (300+ words, natural language, timestamps as [00:00 - Section])\n3. TAGS: 15 keyword tags (comma separated)\n4. HASHTAGS: 5 hashtags\n5. CHAPTERS: suggested chapter structure');
+    setOut(text,false);showTb();
+  }catch(e){setOut('Error: '+e.message,true);}
+  disableBtn(false);
+}
+
+async function doHook(){
+  var topic=getVal('f-topic');
+  if(!topic){toast('Please enter a video topic');return;}
+  setOut('Generating hooks...⚡',true);disableBtn(true);
+  try{
+    var text=await callAI('Generate 10 powerful YouTube hooks for: "'+topic+'"\nAudience: '+(getVal('f-aud')||'general viewers')+'\nStyle: '+getVal('f-style')+'\n\nFor each hook: write the exact words to say, the hook type in brackets, and one sentence on why it works psychologically. Keep each under 30 seconds when spoken. Number them 1–10.');
+    setOut(text,false);showTb();
+  }catch(e){setOut('Error: '+e.message,true);}
+  disableBtn(false);
+}
+
+async function doThumb(){
+  var topic=getVal('f-topic');
+  if(!topic){toast('Please enter a video topic');return;}
+  setOut('Generating thumbnail concepts...🎨',true);disableBtn(true);
+  try{
+    var text=await callAI('Generate 5 detailed YouTube thumbnail concepts for: "'+topic+'"\nStyle: '+getVal('f-style')+'\nFace: '+getVal('f-face')+'\n\nFor each: (1) main visual composition, (2) facial expression if applicable, (3) text overlay (max 4 words), (4) color scheme, (5) why it stops the scroll. Be specific and actionable. Number 1–5.');
+    setOut(text,false);showTb();
+  }catch(e){setOut('Error: '+e.message,true);}
+  disableBtn(false);
+}
+
+async function doReply(){
+  var cm=getVal('f-cm');
+  if(!cm){toast('Please paste a comment');return;}
+  setOut('Writing your reply...💬',true);disableBtn(true);
+  try{
+    var text=await callAI('You are a YouTuber with a '+getVal('f-vibe')+' personality.\nViewer comment: "'+cm+'"\n\nWrite a '+getVal('f-rtype').toLowerCase()+' reply. Must feel genuine and personal — never templated. Under 3 sentences. Build real community connection. Do not start with "I".');
+    setOut(text,false);showTb();
+  }catch(e){setOut('Error: '+e.message,true);}
+  disableBtn(false);
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────────────
+startApp();
+</script>
