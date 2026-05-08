@@ -43,16 +43,17 @@ export default function Layout({ children, user, logout }: Props) {
   const isActive = (path: string) =>
     path === "/" ? location === "/" : location.startsWith(path);
 
+  const currentNav = NAV.find(n => n.path !== "/" ? location.startsWith(n.path) : location === "/");
+  const isHome = location === "/";
+
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       {/* Sidebar — desktop only */}
       <aside className="hidden md:flex flex-col w-64 bg-sidebar border-r border-sidebar-border shrink-0">
-        {/* Logo */}
         <div className="flex items-center px-5 py-4 border-b border-sidebar-border">
           <LogoWordmark iconSize={34} />
         </div>
 
-        {/* Nav */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
           <NavGroup label="OVERVIEW" items={NAV.filter(n => n.group === "main")} isActive={isActive} />
           <div className="pt-3">
@@ -66,7 +67,6 @@ export default function Layout({ children, user, logout }: Props) {
           </div>
         </nav>
 
-        {/* User */}
         <div className="px-3 py-4 border-t border-sidebar-border">
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-sidebar-accent transition-colors">
             <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-sm font-bold shrink-0">
@@ -93,17 +93,54 @@ export default function Layout({ children, user, logout }: Props) {
 
       {/* Main */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Mobile top header */}
+        <header className="md:hidden flex items-center gap-3 px-4 py-3 bg-sidebar border-b border-sidebar-border shrink-0 z-40">
+          {!isHome ? (
+            <Link href="/" className="flex items-center justify-center w-8 h-8 rounded-xl bg-muted text-foreground hover:bg-primary/20 transition-colors shrink-0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </Link>
+          ) : (
+            <div className="w-8 h-8 gradient-bg rounded-xl flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" fill="white" className="w-4 h-4">
+                <polygon points="6,4 20,12 6,20"/>
+              </svg>
+            </div>
+          )}
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-bold text-foreground truncate">
+              {currentNav ? `${currentNav.icon} ${currentNav.label}` : "Creator Studio"}
+            </div>
+            {isHome && (
+              <div className="text-[10px] text-muted-foreground">AI YouTube Toolkit</div>
+            )}
+          </div>
+          <Link href="/profile" className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-xs font-bold shrink-0">
+            {user?.firstName?.[0] ?? user?.email?.[0]?.toUpperCase() ?? "U"}
+          </Link>
+        </header>
+
         <div className="flex-1 overflow-y-auto pb-20 md:pb-0">
           {children}
         </div>
       </main>
 
       {/* Bottom nav — mobile only */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-sidebar border-t border-sidebar-border z-50 flex">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-sidebar border-t border-sidebar-border z-50 flex safe-area-bottom">
         {BOTTOM_NAV.map(item => (
-          <Link key={item.path} href={item.path} className={`flex-1 flex flex-col items-center justify-center py-3 gap-0.5 transition-colors ${isActive(item.path) ? "text-primary" : "text-muted-foreground"}`}>
-            <span className="text-lg leading-none">{item.icon}</span>
-            <span className="text-[10px] font-medium">{item.label}</span>
+          <Link
+            key={item.path}
+            href={item.path}
+            className={`flex-1 flex flex-col items-center justify-center py-2.5 gap-0.5 transition-colors ${
+              isActive(item.path) ? "text-primary" : "text-muted-foreground"
+            }`}
+          >
+            <span className="text-[18px] leading-none">{item.icon}</span>
+            <span className="text-[10px] font-semibold mt-0.5">{item.label}</span>
+            {isActive(item.path) && (
+              <div className="absolute bottom-0 w-1 h-1 rounded-full bg-primary" />
+            )}
           </Link>
         ))}
       </nav>
