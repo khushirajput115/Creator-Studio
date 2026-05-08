@@ -35,9 +35,11 @@ interface Props {
   children: React.ReactNode;
   user: AuthUser | null;
   logout: () => void;
+  login: () => void;
+  isAuthenticated: boolean;
 }
 
-export default function Layout({ children, user, logout }: Props) {
+export default function Layout({ children, user, logout, login, isAuthenticated }: Props) {
   const [location] = useLocation();
 
   const isActive = (path: string) =>
@@ -67,27 +69,37 @@ export default function Layout({ children, user, logout }: Props) {
           </div>
         </nav>
 
+        {/* User / Sign-in section */}
         <div className="px-3 py-4 border-t border-sidebar-border">
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-sidebar-accent transition-colors">
-            <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-sm font-bold shrink-0">
-              {user?.firstName?.[0] ?? user?.email?.[0]?.toUpperCase() ?? "U"}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-semibold text-foreground truncate">
-                {user?.firstName ? `${user.firstName} ${user.lastName ?? ""}`.trim() : "Creator"}
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-sidebar-accent transition-colors">
+              <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-sm font-bold shrink-0">
+                {user.firstName?.[0] ?? user.email?.[0]?.toUpperCase() ?? "U"}
               </div>
-              <div className="text-xs text-muted-foreground truncate">{user?.email ?? ""}</div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-foreground truncate">
+                  {user.firstName ? `${user.firstName} ${user.lastName ?? ""}`.trim() : "Creator"}
+                </div>
+                <div className="text-xs text-muted-foreground truncate">{user.email ?? ""}</div>
+              </div>
+              <button
+                onClick={logout}
+                title="Sign out"
+                className="text-muted-foreground hover:text-destructive transition-colors shrink-0"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+              </button>
             </div>
+          ) : (
             <button
-              onClick={logout}
-              title="Sign out"
-              className="text-muted-foreground hover:text-destructive transition-colors shrink-0"
+              onClick={login}
+              className="w-full gradient-bg text-white font-bold px-4 py-2.5 rounded-xl glow hover:opacity-90 transition-all text-sm"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
-              </svg>
+              Sign In Free
             </button>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -113,12 +125,21 @@ export default function Layout({ children, user, logout }: Props) {
               {currentNav ? `${currentNav.icon} ${currentNav.label}` : "Creator Studio"}
             </div>
             {isHome && (
-              <div className="text-[10px] text-muted-foreground">AI YouTube Toolkit</div>
+              <div className="text-[10px] text-muted-foreground">AI YouTube Toolkit — Free for everyone</div>
             )}
           </div>
-          <Link href="/profile" className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-xs font-bold shrink-0">
-            {user?.firstName?.[0] ?? user?.email?.[0]?.toUpperCase() ?? "U"}
-          </Link>
+          {isAuthenticated ? (
+            <Link href="/profile" className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-xs font-bold shrink-0">
+              {user?.firstName?.[0] ?? user?.email?.[0]?.toUpperCase() ?? "U"}
+            </Link>
+          ) : (
+            <button
+              onClick={login}
+              className="text-xs gradient-bg text-white font-bold px-3 py-1.5 rounded-lg glow hover:opacity-90 transition-all shrink-0"
+            >
+              Sign In
+            </button>
+          )}
         </header>
 
         <div className="flex-1 overflow-y-auto pb-20 md:pb-0">
@@ -127,7 +148,7 @@ export default function Layout({ children, user, logout }: Props) {
       </main>
 
       {/* Bottom nav — mobile only */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-sidebar border-t border-sidebar-border z-50 flex safe-area-bottom">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-sidebar border-t border-sidebar-border z-50 flex">
         {BOTTOM_NAV.map(item => (
           <Link
             key={item.path}
@@ -138,9 +159,6 @@ export default function Layout({ children, user, logout }: Props) {
           >
             <span className="text-[18px] leading-none">{item.icon}</span>
             <span className="text-[10px] font-semibold mt-0.5">{item.label}</span>
-            {isActive(item.path) && (
-              <div className="absolute bottom-0 w-1 h-1 rounded-full bg-primary" />
-            )}
           </Link>
         ))}
       </nav>

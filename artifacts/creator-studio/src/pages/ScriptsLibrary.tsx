@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useListScripts, useDeleteScript } from "@workspace/api-client-react";
+import { useAuth } from "@workspace/replit-auth-web";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
+import SignInPrompt from "@/components/SignInPrompt";
 
 export default function ScriptsLibrary() {
-  const { data, isLoading } = useListScripts();
+  const { isAuthenticated } = useAuth();
+  const { data, isLoading } = useListScripts({ query: { enabled: isAuthenticated } as never });
   const deleteScript = useDeleteScript();
   const qc = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
@@ -28,10 +31,14 @@ export default function ScriptsLibrary() {
           </div>
           <p className="text-muted-foreground text-sm ml-12">All your saved YouTube scripts</p>
         </div>
-        <Link href="/script" className="gradient-bg text-white text-sm font-bold px-4 py-2.5 rounded-xl glow hover:opacity-90 transition-all">+ New Script</Link>
+        <Link href="/script" className="gradient-bg text-white text-sm font-bold px-4 py-2.5 rounded-xl glow hover:opacity-90 transition-all">
+          + New Script
+        </Link>
       </div>
 
-      {isLoading ? (
+      {!isAuthenticated ? (
+        <SignInPrompt message="Sign in free to save and access all your scripts in one place" />
+      ) : isLoading ? (
         <div className="flex items-center justify-center py-20">
           <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </div>
@@ -44,7 +51,6 @@ export default function ScriptsLibrary() {
         </div>
       ) : (
         <div className="grid md:grid-cols-5 gap-4">
-          {/* List */}
           <div className="md:col-span-2 space-y-2">
             {scripts.map(s => (
               <div
@@ -60,8 +66,6 @@ export default function ScriptsLibrary() {
               </div>
             ))}
           </div>
-
-          {/* Detail */}
           <div className="md:col-span-3">
             {selectedScript ? (
               <div className="bg-card border border-card-border rounded-2xl p-5 sticky top-4">

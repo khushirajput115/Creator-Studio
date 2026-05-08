@@ -18,7 +18,6 @@ import Profile from "@/pages/Profile";
 import Onboarding from "@/pages/Onboarding";
 import Splash from "@/pages/Splash";
 import NotFound from "@/pages/not-found";
-import { LogoBig } from "@/components/Logo";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -33,7 +32,7 @@ function AppRoutes() {
   useGetChannel({ query: { enabled: isAuthenticated && !isLoading, retry: false } as never });
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowSplash(false), 2200);
+    const timer = setTimeout(() => setShowSplash(false), 1800);
     return () => clearTimeout(timer);
   }, []);
 
@@ -42,43 +41,13 @@ function AppRoutes() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-          <p className="text-muted-foreground text-sm">Loading…</p>
-        </div>
+        <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
       </div>
     );
   }
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <div className="w-full max-w-md text-center">
-          <div className="flex justify-center mb-6">
-            <LogoBig />
-          </div>
-          <p className="text-muted-foreground text-base mb-8 mt-4">Write scripts, generate hooks, track ideas, and grow your channel — all in one place.</p>
-          <button
-            onClick={login}
-            className="w-full gradient-bg text-white font-bold py-4 px-6 rounded-2xl glow hover:opacity-90 transition-all text-base"
-          >
-            Get Started — Sign in Free
-          </button>
-          <div className="mt-8 grid grid-cols-3 gap-3 text-center">
-            {[["✍️","AI Scripts"],["🔍","SEO Tools"],["💡","Ideas Bank"],["🎣","Hook Writer"],["🖼️","Thumbnails"],["✅","Checklist"]].map(([icon,label]) => (
-              <div key={label} className="bg-card border border-card-border rounded-xl p-3">
-                <div className="text-xl mb-1">{icon}</div>
-                <div className="text-xs text-muted-foreground font-medium">{label}</div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-xs text-muted-foreground">No credit card required • Free to use</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!onboarded) {
+  // Onboarding only for newly logged-in users
+  if (isAuthenticated && !onboarded) {
     return (
       <Onboarding
         onComplete={() => {
@@ -90,8 +59,9 @@ function AppRoutes() {
     );
   }
 
+  // Everyone gets the full app — logged in or not
   return (
-    <Layout user={user} logout={logout}>
+    <Layout user={user ?? null} logout={logout} login={login} isAuthenticated={isAuthenticated}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/script" component={ScriptWriter} />

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useGetChecklist, useUpdateChecklist } from "@workspace/api-client-react";
+import { useAuth } from "@workspace/replit-auth-web";
 import { useQueryClient } from "@tanstack/react-query";
 
 const ITEMS = [
@@ -8,40 +9,56 @@ const ITEMS = [
   "Description written with timestamps",
   "Tags added (15–20 relevant tags)",
   "End screen cards added",
-  "Info cards/chapters added",
+  "Info cards / chapters added",
   "Captions / subtitles enabled",
   "Community post published",
   "Pinned first comment written",
   "Video scheduled or published",
 ];
 
+const LS_KEY = "cs_checklist_anon";
+
 export default function UploadChecklist() {
-  const { data } = useGetChecklist();
+  const { isAuthenticated } = useAuth();
+  const { data } = useGetChecklist({ query: { enabled: isAuthenticated } as never });
   const updateChecklist = useUpdateChecklist();
   const qc = useQueryClient();
-  const [checks, setChecks] = useState<boolean[]>(Array(ITEMS.length).fill(false));
+  const [checks, setChecks] = useState<boolean[]>(() => {
+    if (!isAuthenticated) {
+      try { return JSON.parse(localStorage.getItem(LS_KEY) ?? "[]").concat(Array(ITEMS.length).fill(false)).slice(0, ITEMS.length); } catch { return Array(ITEMS.length).fill(false); }
+    }
+    return Array(ITEMS.length).fill(false);
+  });
 
   useEffect(() => {
-    if (data?.checks) {
+    if (isAuthenticated && data?.checks) {
       const padded = [...data.checks];
       while (padded.length < ITEMS.length) padded.push(false);
       setChecks(padded.slice(0, ITEMS.length));
     }
-  }, [data]);
+  }, [data, isAuthenticated]);
 
   async function toggle(i: number) {
     const next = [...checks];
     next[i] = !next[i];
     setChecks(next);
-    await updateChecklist.mutateAsync({ data: { checks: next } });
-    qc.invalidateQueries({ queryKey: ["/api/checklist"] });
+    if (isAuthenticated) {
+      await updateChecklist.mutateAsync({ data: { checks: next } });
+      qc.invalidateQueries({ queryKey: ["/api/checklist"] });
+    } else {
+      localStorage.setItem(LS_KEY, JSON.stringify(next));
+    }
   }
 
   async function resetAll() {
     const next = Array(ITEMS.length).fill(false);
     setChecks(next);
-    await updateChecklist.mutateAsync({ data: { checks: next } });
-    qc.invalidateQueries({ queryKey: ["/api/checklist"] });
+    if (isAuthenticated) {
+      await updateChecklist.mutateAsync({ data: { checks: next } });
+      qc.invalidateQueries({ queryKey: ["/api/checklist"] });
+    } else {
+      localStorage.setItem(LS_KEY, JSON.stringify(next));
+    }
   }
 
   const done = checks.filter(Boolean).length;
@@ -54,7 +71,10 @@ export default function UploadChecklist() {
           <span className="text-3xl">✅</span>
           <h1 className="text-2xl font-extrabold text-foreground">Upload Checklist</h1>
         </div>
-        <p className="text-muted-foreground text-sm ml-12">Everything to do before hitting publish</p>
+        <p className="text-muted-foreground text-sm ml-12">
+          Everything to do before hitting publish
+          {!isAuthenticated && <span className="ml-1 text-primary/70">(saved on this device)</span>}
+        </p>
       </div>
 
       {/* Progress */}
@@ -101,6 +121,12 @@ export default function UploadChecklist() {
           </button>
         ))}
       </div>
+
+      {!isAuthenticated && (
+        <p className="text-xs text-center text-muted-foreground mt-4">
+          Your progress is saved on this device. <span className="text-primary">Sign in</span> to sync across all your devices.
+        </p>
+      )}
     </div>
   );
 }

@@ -157,9 +157,6 @@ Write a natural, engaging reply to EACH comment. Rules:
 };
 
 router.post("/ai/generate", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
-  if (!userId) return;
-
   const parsed = AiGenerateBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request body" });

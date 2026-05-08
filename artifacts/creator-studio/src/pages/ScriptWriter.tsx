@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAiGenerate, useCreateScript, useGetChannel } from "@workspace/api-client-react";
+import { useAuth } from "@workspace/replit-auth-web";
 import { useQueryClient } from "@tanstack/react-query";
 import AiToolLayout from "@/components/AiToolLayout";
 
@@ -35,6 +36,7 @@ export default function ScriptWriter() {
   const [result, setResult] = useState("");
   const [saved, setSaved] = useState(false);
   const { data: channel } = useGetChannel();
+  const { isAuthenticated, login } = useAuth();
   const aiGenerate = useAiGenerate();
   const createScript = useCreateScript();
   const qc = useQueryClient();
@@ -53,6 +55,7 @@ export default function ScriptWriter() {
 
   async function saveScript() {
     if (!result) return;
+    if (!isAuthenticated) { login(); return; }
     await createScript.mutateAsync({
       data: { title: title || "Untitled", topic, tone, content: result },
     });
@@ -79,7 +82,6 @@ export default function ScriptWriter() {
 
       {mode === "ai" ? (
         <div className="space-y-5">
-          {/* Title + Topic */}
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium text-foreground block mb-1.5">Video Title</label>
@@ -101,11 +103,9 @@ export default function ScriptWriter() {
             </div>
           </div>
 
-          {/* Language Style — prominent */}
+          {/* Language Style */}
           <div>
-            <label className="text-sm font-medium text-foreground block mb-2">
-              Script Language Style
-            </label>
+            <label className="text-sm font-medium text-foreground block mb-2">Script Language Style</label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {LANG_STYLES.map(ls => (
                 <button
@@ -118,7 +118,7 @@ export default function ScriptWriter() {
                   }`}
                 >
                   <span className="text-xl shrink-0 mt-0.5">{ls.emoji}</span>
-                  <div>
+                  <div className="flex-1 min-w-0">
                     <div className={`text-sm font-bold ${langStyle === ls.id ? "text-primary" : "text-foreground"}`}>
                       {ls.label}
                     </div>
@@ -132,12 +132,12 @@ export default function ScriptWriter() {
             </div>
             {langStyle === "hinglish" && (
               <p className="text-xs text-primary/80 mt-2 ml-1">
-                ✨ Will write like: "Arre yaar, aaj main tumhe bataunga…", "bhai seriously listen…"
+                ✨ Writes like: "Arre yaar, aaj main tumhe bataunga…", "bhai seriously listen…"
               </p>
             )}
             {langStyle === "genz" && (
               <p className="text-xs text-primary/80 mt-2 ml-1">
-                🔥 Will write like: "No cap, this is literally the best thing…", "it's giving main character energy"
+                🔥 Writes like: "No cap, this is literally the best thing…", "it's giving main character energy"
               </p>
             )}
           </div>
@@ -151,9 +151,7 @@ export default function ScriptWriter() {
                   key={t}
                   onClick={() => setTone(t)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    tone === t
-                      ? "gradient-bg text-white"
-                      : "bg-muted text-muted-foreground hover:text-foreground"
+                    tone === t ? "gradient-bg text-white" : "bg-muted text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {t}
@@ -162,7 +160,6 @@ export default function ScriptWriter() {
             </div>
           </div>
 
-          {/* Generate button */}
           <button
             onClick={generate}
             disabled={!topic || aiGenerate.isPending}
@@ -173,15 +170,12 @@ export default function ScriptWriter() {
                 <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                 Generating your script…
               </>
-            ) : (
-              "✨ Generate Script"
-            )}
+            ) : "✨ Generate Script"}
           </button>
 
-          {/* Result */}
           {result && (
             <div className="bg-background border border-card-border rounded-2xl overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-3 border-b border-card-border bg-card">
+              <div className="flex items-center justify-between px-5 py-3 border-b border-card-border bg-card flex-wrap gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-foreground">Generated Script</span>
                   <span className="text-xs bg-primary/15 text-primary px-2 py-0.5 rounded-md font-medium">
@@ -201,7 +195,13 @@ export default function ScriptWriter() {
                     disabled={createScript.isPending || saved}
                     className="text-xs gradient-bg text-white px-3 py-1.5 rounded-lg font-medium disabled:opacity-60 flex items-center gap-1"
                   >
-                    {saved ? "✓ Saved to Library" : createScript.isPending ? "Saving…" : "💾 Save to Library"}
+                    {saved
+                      ? "✓ Saved"
+                      : createScript.isPending
+                      ? "Saving…"
+                      : isAuthenticated
+                      ? "💾 Save to Library"
+                      : "🔐 Sign in to Save"}
                   </button>
                 </div>
               </div>
@@ -224,12 +224,14 @@ function ManualWriter() {
   const [tone, setTone] = useState("Conversational");
   const [content, setContent] = useState("");
   const [saved, setSaved] = useState(false);
+  const { isAuthenticated, login } = useAuth();
   const createScript = useCreateScript();
   const qc = useQueryClient();
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
 
   async function save() {
     if (!content.trim()) return;
+    if (!isAuthenticated) { login(); return; }
     await createScript.mutateAsync({ data: { title: title || "Untitled", topic, tone, content } });
     qc.invalidateQueries({ queryKey: ["/api/scripts"] });
     setSaved(true);
@@ -258,24 +260,17 @@ function ManualWriter() {
           />
         </div>
       </div>
-
       <div>
         <label className="text-sm font-medium text-foreground block mb-2">Tone</label>
         <div className="flex flex-wrap gap-2">
           {TONES.map(t => (
-            <button
-              key={t}
-              onClick={() => setTone(t)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                tone === t ? "gradient-bg text-white" : "bg-muted text-muted-foreground hover:text-foreground"
-              }`}
-            >
+            <button key={t} onClick={() => setTone(t)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${tone === t ? "gradient-bg text-white" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
               {t}
             </button>
           ))}
         </div>
       </div>
-
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-sm font-medium text-foreground">Your Script</label>
@@ -284,13 +279,12 @@ function ManualWriter() {
         <textarea
           value={content}
           onChange={e => setContent(e.target.value)}
-          placeholder={`Start writing your script here…\n\nTip: Use [HOOK], [INTRO], [MAIN], [OUTRO] as section markers to organise your script.`}
+          placeholder={`Start writing your script here…\n\nTip: Use [HOOK], [INTRO], [MAIN], [OUTRO] as section markers.`}
           rows={18}
           className="w-full bg-background border border-card-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors resize-none font-sans leading-relaxed"
         />
       </div>
-
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         <button
           onClick={() => navigator.clipboard.writeText(content)}
           disabled={!content.trim()}
@@ -303,12 +297,16 @@ function ManualWriter() {
           disabled={!content.trim() || createScript.isPending}
           className="gradient-bg text-white font-bold px-6 py-2.5 rounded-xl glow hover:opacity-90 transition-all disabled:opacity-40 flex items-center gap-2"
         >
-          {saved ? "✓ Saved to Library!" : createScript.isPending ? "Saving…" : "💾 Save to Library"}
+          {saved
+            ? "✓ Saved to Library!"
+            : createScript.isPending
+            ? "Saving…"
+            : isAuthenticated
+            ? "💾 Save to Library"
+            : "🔐 Sign in to Save"}
         </button>
         {saved && (
-          <span className="text-xs text-green-400 font-medium animate-fade-in">
-            Find it in Scripts Library →
-          </span>
+          <span className="text-xs text-green-400 font-medium">Find it in Scripts Library →</span>
         )}
       </div>
     </div>
