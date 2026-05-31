@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "US-RbaJeeTqaMrtdJ_fgd"
+uri = "file://creator-studio-project-details.md"
+type = "text"
+title = "Creator Studio — Project Details"
